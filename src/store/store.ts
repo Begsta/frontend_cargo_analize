@@ -4,6 +4,7 @@ import {
   type PayloadAction,
 } from '@reduxjs/toolkit';
 import { useDispatch, useSelector } from 'react-redux';
+import { pages, allowFallback } from '../mode';
 import axios from 'axios';
 import * as api from '../api/generated/cargoApi';
 import { cargoView, mockCargos, type CargoView } from '../api/cargo';
@@ -42,13 +43,14 @@ export const loadCargos = createAsyncThunk<
   Result<CargoView[]>, void, Config
 >('cargo/loadCargos', async (_, { getState, rejectWithValue }) => {
   const { user, filters } = getState().cargo;
+  if (pages) return { data: mockCargos.filter(c => (c.mass ?? 0) >= filters.appliedMass), source: 'mock' };
   try {
     const data = await api.getCargos({
       cargo_mass: filters.appliedMass,
     });
     return { data: data.map(cargoView), source: 'api' };
   } catch (error) {
-    if (!user && serviceUnavailable(error)) {
+    if (!user && allowFallback && serviceUnavailable(error)) {
       return {
         data: mockCargos.filter(c =>
           (c.mass ?? 0) >= filters.appliedMass),
@@ -61,13 +63,14 @@ export const loadCargos = createAsyncThunk<
 export const loadCargoFeed = createAsyncThunk<
   Result<CargoView | null>, number | undefined, Config
 >('cargo/loadCargoFeed', async (id, { getState, rejectWithValue }) => {
+  if (pages) return { data: id === undefined ? mockCargos[0] : mockCargos.find(c => c.id === id) ?? null, source: 'mock' };
   try {
     return {
       data: cargoView(await api.getCargoFeed({ cargo_id: id })),
       source: 'api',
     };
   } catch (error) {
-    if (!getState().cargo.user && serviceUnavailable(error)) {
+    if (!getState().cargo.user && allowFallback && serviceUnavailable(error)) {
       return {
         data: id === undefined ? mockCargos[0]
           : mockCargos.find(c => c.id === id) ?? null,
@@ -80,6 +83,7 @@ export const loadCargoFeed = createAsyncThunk<
 export const nextCargo = createAsyncThunk<
   Result<CargoView | null>, number, Config
 >('cargo/nextCargo', async (id, { getState, rejectWithValue }) => {
+  if (pages) return { data: mockCargos[(mockCargos.findIndex(c => c.id === id) + 1) % mockCargos.length], source: 'mock' };
   try {
     return {
       data: cargoView(await api.getCargoFeed({
@@ -87,7 +91,7 @@ export const nextCargo = createAsyncThunk<
       })), source: 'api',
     };
   } catch (error) {
-    if (!getState().cargo.user && serviceUnavailable(error)) {
+    if (!getState().cargo.user && allowFallback && serviceUnavailable(error)) {
       const index = mockCargos.findIndex(c => c.id === id);
       return {
         data: mockCargos[(index + 1) % mockCargos.length],

@@ -1,3 +1,4 @@
+import { pages } from '../mode';
 import { Navbar } from 'react-bootstrap';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { http, errorMessage } from '../api/http';
@@ -83,7 +84,7 @@ export function BottomNavigation() {
           <TabIcon kind="login" /><span>Выход</span>
         </button>
       ) : (
-        <NavLink className="vkladka-podyoma" to="/login">
+        pages ? <button className="vkladka-podyoma" disabled><TabIcon kind="login" /><span>Вход</span></button> : <NavLink className="vkladka-podyoma" to="/login">
           <TabIcon kind="login" /><span>Вход</span>
         </NavLink>
       )}

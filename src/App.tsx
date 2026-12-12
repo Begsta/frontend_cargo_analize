@@ -1,3 +1,4 @@
+import { pages } from './mode';
 import { useEffect } from 'react';
 import { Link, Route, Routes } from 'react-router-dom';
 import { BottomNavigation } from './components/BottomNavigation';
@@ -17,11 +18,11 @@ export function App() {
       <RequestStatus />
       <main>
         <Routes>
-          <Route path="/login" element={<Login />} />
+          <Route path="/login" element={pages ? <Catalog /> : <Login />} />
           <Route path="/" element={<Feed />} />
           <Route path="/catalog" element={<Catalog />} />
           <Route path="/cargo/:id" element={<Feed />} />
-          <Route path="/cargo_addition" element={<Addition />} />
+          <Route path="/cargo_addition" element={pages ? <Catalog /> : <Addition />} />
           <Route
             path="*"
             element={(

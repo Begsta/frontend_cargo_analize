@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Button } from 'react-bootstrap';
+import { Link } from 'react-router-dom';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { DEFAULT_IMAGE, DEFAULT_VIDEO } from '../components/Media';
 import {
@@ -64,6 +65,7 @@ export function Feed() {
         src={cargo.video || DEFAULT_VIDEO}
       />
       <div className="gradient-niz" />
+      <Link to="/catalog" className="back-catalog">← К каталогу</Link>
       <div className="sloi-dannyh">
         <div className="kolonka-teksta">
           <span className="znak-wolff">WOLFF</span>

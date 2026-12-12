@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 type MediaCargo = { id: number; name: string; image: string };
 
-export const DEFAULT_IMAGE = '/media/default-cargo.jpg';
-export const DEFAULT_VIDEO = '/media/default.mp4';
+export const DEFAULT_IMAGE = import.meta.env.BASE_URL + 'media/default-cargo.jpg';
+export const DEFAULT_VIDEO = import.meta.env.BASE_URL + 'media/default.mp4';
 
 type MediaProps = {
   cargo: MediaCargo;

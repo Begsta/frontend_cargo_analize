@@ -29,7 +29,8 @@ export function CargoCard({ cargo }: { cargo: CargoView }) {
             <strong>{cargo.volume?.toFixed(2) ?? '—'} м³</strong>
           </span>
         </div>
-      </Card.Body>
+        <span className="more">Подробнее →</span>
+        </Card.Body>
     </Link>
     {user && cargo.isCreator && (
       <div className="deystviya-kartochki">

@@ -34,7 +34,7 @@ body {
 
 .rama-telefona {
   width: 100%;
-  max-width: 430px;
+  max-width: 1440px;
   min-height: 100vh;
   margin: 0 auto;
   background: var(--belyj);
@@ -49,7 +49,7 @@ body {
   bottom: 0;
   transform: translateX(-50%);
   width: 100%;
-  max-width: 430px;
+  max-width: 1440px;
   height: calc(var(--vysota-vkladok) + env(safe-area-inset-bottom,
     0px));
   padding-bottom: env(safe-area-inset-bottom, 0px);
