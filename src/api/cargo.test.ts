@@ -15,7 +15,7 @@ describe('Axios-кодогенерация и proxy', () => {
     };
     try {
       await api.getCargos({ cargo_mass: 3 });
-      await api.createCargoDraft({ cargo_name: 'Панель',
+      await api.createCargoDraft({ cargo_name: 'Панель',description_en:'A concrete wall panel lifted by a yellow crane over the site.',
         image: new Blob(['image']) as File,
         video: new Blob(['video']) as File });
       expect(requests[0].url).toBe('/api/cargos');

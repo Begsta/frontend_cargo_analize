@@ -8,6 +8,7 @@ export default defineConfig(({ mode }) => {
   return {
     base,
     server: {
+      watch:{ignored:['**/dist-native/**','**/native/public/models/**','**/src-tauri/target/**']},
       host: mode === 'lan' ? '0.0.0.0' : '127.0.0.1',
       port: 5173, strictPort: true,
       https: mode === 'lan' ? {
@@ -17,7 +18,7 @@ export default defineConfig(({ mode }) => {
       fs: { deny: ['**/certs/**', '**/.env*', '**/.git/**', '**/*.{pem,key}'] },
       proxy: {
         '/api': {
-          target: 'http://127.0.0.1:8000',
+          target: 'http://127.0.0.1:8189',
           headers: { 'X-Forwarded-Proto': mode === 'lan' ? 'https' : 'http' },
         },
         '/s3': {
@@ -46,3 +47,5 @@ export default defineConfig(({ mode }) => {
     })] : [],
   };
 });
+
+

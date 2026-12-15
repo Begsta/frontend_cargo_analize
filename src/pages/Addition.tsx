@@ -5,13 +5,14 @@ import {
   useAppDispatch, useAppSelector, loadCargoDraft,
   createCargoDraft, publishCargo, selectBusy,
 } from '../store/store';
-import { DEFAULT_IMAGE, DEFAULT_VIDEO } from '../components/Media';
+import { DEFAULT_IMAGE } from '../components/Media';
 
 export function Addition() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { user, draft } = useAppSelector(s => s.cargo);
   const busy = useAppSelector(selectBusy);
+  const [english, setEnglish] = useState('');
   const [name, setName] = useState('');
   const [image, setImage] = useState<File>();
   const [video, setVideo] = useState<File>();
@@ -27,7 +28,7 @@ export function Addition() {
     if (!draft) {
       if (image && video) {
         await dispatch(createCargoDraft({
-          cargo_name: name, image, video,
+          cargo_name: name, description_en: english.trim(), image, video,
         }));
       }
     } else {
@@ -63,12 +64,11 @@ export function Addition() {
               )} />}
           </section>
           <section className="blok-minio">
-            <h2>Видео цикла</h2>
-            <video className="prevyu-minio" controls muted
-              src={draft?.video || DEFAULT_VIDEO} />
+            <h2>Модель груза GLB</h2>
+            {draft && <p>Модель сохранена</p>}
             {!draft && <Form.Control type="file" required
-              className="pole-fayla" aria-label="Файл видео"
-              accept="video/mp4,video/webm,video/quicktime"
+              className="pole-fayla" aria-label="Файл модели"
+              accept=".glb,model/gltf-binary"
               onChange={e => setVideo(
                 (e.target as HTMLInputElement).files?.[0],
               )} />}
@@ -80,6 +80,11 @@ export function Addition() {
             required maxLength={256} disabled={!!draft}
             value={draft?.name ?? name}
             onChange={e => setName(e.target.value)} />
+          {!draft && <>
+            <Form.Label htmlFor="description_en">Описание на английском для CLIP (50–100 символов)</Form.Label>
+            <Form.Control id="description_en" required minLength={50} maxLength={100}
+              value={english} onChange={e=>setEnglish(e.target.value)}/>
+          </>}
           {draft && <>
             <Form.Label htmlFor="description">Описание</Form.Label>
             <Form.Control as="textarea" id="description"

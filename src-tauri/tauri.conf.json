@@ -1,0 +1,4 @@
+{"productName":"WOLFF Guest","version":"0.1.0","identifier":"ru.bmstu.wolffguest",
+"build":{"frontendDist":"../dist-native","beforeBuildCommand":"npm run native:web"},
+"app":{"windows":[{"title":"WOLFF • Гостевой каталог","width":1080,"height":740,"minWidth":720}]},
+"bundle":{"active":false,"icon":["icons/icon.ico"]}}

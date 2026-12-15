@@ -17,7 +17,7 @@ export type InterfaceState = {
   authPending: boolean;
   error: string | null;
   filters: { mass: number; appliedMass: number };
-  catalog: CargoView[];
+  page: number; more: boolean; catalog: CargoView[];
   feed: CargoView | null;
   draft: CargoView | null;
   requests: Record<string, string>;
@@ -25,7 +25,7 @@ export type InterfaceState = {
 const initialState: InterfaceState = {
   user: null, authPending: false, error: null,
   filters: { mass: 0, appliedMass: 0 },
-  catalog: [], feed: null, draft: null, requests: {},
+  page: 0, more: false, catalog: [], feed: null, draft: null, requests: {},
 };
 type Config = {
   state: { cargo: InterfaceState };
@@ -46,7 +46,7 @@ export const loadCargos = createAsyncThunk<
   if (pages) return { data: mockCargos.filter(c => (c.mass ?? 0) >= filters.appliedMass), source: 'mock' };
   try {
     const data = await api.getCargos({
-      cargo_mass: filters.appliedMass,
+      cargo_mass: filters.appliedMass, limit: 11, offset: getState().cargo.page * 10,
     });
     return { data: data.map(cargoView), source: 'api' };
   } catch (error) {
@@ -114,7 +114,7 @@ export const loadCargoDraft = createAsyncThunk<
   }
 });
 export const createCargoDraft = createAsyncThunk<
-  CargoView, { cargo_name: string; image: File; video: File }, Config
+  CargoView, { cargo_name: string; description_en: string; image: File; video: File }, Config
 >('cargo/createCargoDraft', async (body, { rejectWithValue }) => {
   try {
     return cargoView(await api.createCargoDraft(body));
@@ -153,7 +153,9 @@ const cargoSlice = createSlice({
     massChanged(state, action: PayloadAction<number>) {
       state.filters.mass = action.payload;
     },
+    changePage(state,action: PayloadAction<number>) { state.page = Math.max(0,action.payload); },
     filterApplied(state) {
+      state.page = 0;
       state.filters.appliedMass = state.filters.mass;
     },
     authStarted(state) {
@@ -162,7 +164,7 @@ const cargoSlice = createSlice({
     authFinished(state, action: PayloadAction<api.UserOut | null>) {
       state.user = action.payload;
       state.authPending = false; state.error = null;
-      state.catalog = []; state.feed = null; state.draft = null;
+      state.page = 0; state.catalog = []; state.feed = null; state.draft = null;
       state.requests = {};
       if (!action.payload) state.filters = { mass: 0, appliedMass: 0 };
     },
@@ -175,7 +177,8 @@ const cargoSlice = createSlice({
     builder
       .addCase(loadCargos.fulfilled, (s, a) => {
         if (s.requests.loadCargos === a.meta.requestId) {
-          s.catalog = a.payload.data;
+          s.more = a.payload.source === "api" && a.payload.data.length > 10;
+          s.catalog = a.payload.source === "api" ? a.payload.data.slice(0,10) : a.payload.data;
         }
       })
       .addCase(loadCargoFeed.fulfilled, (s, a) => {
@@ -240,7 +243,7 @@ const cargoSlice = createSlice({
   },
 });
 export const {
-  massChanged, filterApplied, authStarted, authFinished,
+  changePage, massChanged, filterApplied, authStarted, authFinished,
   authFailed, clearError,
 } = cargoSlice.actions;
 export const cargoReducer = cargoSlice.reducer;

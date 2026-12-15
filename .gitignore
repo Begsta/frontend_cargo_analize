@@ -2,3 +2,10 @@ certs/
 node_modules/
 dist/
 *.tsbuildinfo
+
+native/public/models/
+dist-native/
+src-tauri/target/
+src-tauri/gen/
+
+dist-guest-lan/

@@ -1,3 +1,13 @@
+## Дополнительные задания WOLFF
+
+Локальный стенд для ветки bonus-wolff использует отдельную копию базы wolff_bonus, Redis DB 3 и каталог cargo-media. На настроенном ноутбуке запустите Docker Desktop, затем в папке web выполните `./Запуск_Доп.ps1`. Исходная версия ЛР7 остаётся в ветке lab7-pwa-https.
+
+Откройте [каталог](http://127.0.0.1:5187/catalog), установите 8 т и перейдите на вторую страницу. Для отложенного поворота откройте [ленту](http://127.0.0.1:5187/?next=true). Для проверки GLB доступна [карточка 355](http://127.0.0.1:5187/cargo/355).
+
+Собранное приложение WOLFF-Guest.exe запускается рядом с WebView2Loader.dll. Поиск выполняет сравнение изображения с описаниями пяти типов грузов. Копии с одинаковым описанием представлены одной карточкой. Клиент загружает до 100 уникальных описаний. Повторный поиск использует Redux. Порог 0,28 и TopK 3 подобраны на пяти референсах. Это малая демонстрационная выборка.
+
+Для сборки на Windows с установленными Rust и средствами сборки Tauri используйте npm ci и npm run native:build. В native/public/models/Xenova/clip-vit-base-patch32 должны находиться config.json, preprocessor_config.json, tokenizer.json, tokenizer_config.json, onnx/text_model_quantized.onnx и onnx/vision_model_quantized.onnx из Xenova/clip-vit-base-patch32. Эти файлы установлены локально и исключены из Git. При смене Wi-Fi адреса исправьте native/guest.tsx и скрипт запуска, затем пересоберите EXE.
+
 # WOLFF · Каталог строительных грузов
 
 [Демо](https://begsta.github.io/frontend_cargo_analize/#/catalog) · [Фронтенд](https://github.com/Begsta/frontend_cargo_analize/tree/lab7-pwa-https) · [FastAPI](https://github.com/Begsta/backend_cargo_analize/tree/lab7-pwa-https)

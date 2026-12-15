@@ -1,6 +1,14 @@
 // Generated from openapi.json. Run npm run api:generate.
 import { http } from '../http';
 
+export type Angles = {
+  key: string;
+  angle_x: number;
+  angle_y: number;
+  old_x?: number | null;
+  old_y?: number | null;
+};
+
 export type AuthenticationIn = {
   user_login: string;
   user_password: string;
@@ -13,6 +21,7 @@ export type AuthenticationOut = {
 
 export type Body_create_cargo_api_cargos_post = {
   cargo_name: string;
+  description_en: string;
   image: File;
   video: File;
 };
@@ -23,6 +32,9 @@ export type CargoFeedOut = {
   cargo_description: string | null;
   publication_status: string;
   image_url: string;
+  angle_x: number;
+  angle_y: number;
+  description_en: string;
   video_url: string;
   image_public_url: string;
   video_public_url: string;
@@ -42,6 +54,9 @@ export type CargoOut = {
   cargo_description: string | null;
   publication_status: string;
   image_url: string;
+  angle_x: number;
+  angle_y: number;
+  description_en: string;
   video_url: string;
   image_public_url: string;
   video_public_url: string;
@@ -96,7 +111,7 @@ export type ValidationError = {
 };
 };
 
-export async function getCargos(params: { cargo_mass?: number | null } = {}) {
+export async function getCargos(params: { limit?: number; offset?: number; cargo_mass?: number | null } = {}) {
   const response = await http.request<Array<CargoOut>>({
     method: 'GET', url: `/api/cargos`,
     params,

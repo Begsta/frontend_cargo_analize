@@ -3,6 +3,7 @@ import type { CargoOut, CargoFeedOut } from './generated/cargoApi';
 
 export type CargoView = Omit<Cargo, 'mass' | 'dimensions'> & {
   mass: number | null;
+  angles?: [number,number];
   volume: number | null;
   isCreator: boolean;
   isLiked: boolean;
@@ -22,6 +23,7 @@ export function mediaUrl(url: string): string {
 
 export function cargoView(c: CargoOut | CargoFeedOut): CargoView {
   return {
+    angles: [c.angle_x,c.angle_y],
     id: c.cargo_id, name: c.cargo_name, category: '',
     description: c.cargo_description || '',
     mass: c.cargo_mass, volume: c.cargo_volume,

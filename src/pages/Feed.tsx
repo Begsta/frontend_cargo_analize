@@ -2,7 +2,8 @@ import { useEffect } from 'react';
 import { Button } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { DEFAULT_IMAGE, DEFAULT_VIDEO } from '../components/Media';
+import { Model } from '../components/Model';
+import {useRef} from 'react';
 import {
   useAppDispatch, useAppSelector, loadCargoFeed,
   setCargoInterest, deleteCargo, nextCargo, selectBusy,
@@ -23,13 +24,29 @@ export function Feed() {
   const dispatch = useAppDispatch();
   const { feed: cargo, user } = useAppSelector(s => s.cargo);
   const busy = useAppSelector(selectBusy);
+  const started=useRef(false)
+  const advance=params.get('next')==='true'
   const rawId = params.get('cargo') || id;
   const selectedId = rawId ? Number(rawId) : undefined;
   useEffect(() => {
     if (selectedId !== undefined
       && (!Number.isInteger(selectedId) || selectedId <= 0)) return;
+    if(advance){
+      if(!started.current){
+        started.current=true
+        void dispatch(nextCargo(selectedId || 1))
+      }
+      return
+    }
+    started.current=false
     void dispatch(loadCargoFeed(selectedId));
-  }, [dispatch, selectedId, user]);
+  }, [dispatch, selectedId, user,advance]);
+  useEffect(()=>{
+    if(!cargo?.id)return
+    const id=cargo.id
+    const timer=setInterval(()=>{if(!busy)void dispatch(loadCargoFeed(id))},2000)
+    return ()=>clearInterval(timer)
+  },[cargo?.id,busy,dispatch])
 
   async function showNextCargo() {
     if (!cargo || busy) return;
@@ -54,16 +71,8 @@ export function Feed() {
 
   return (
     <section className="ekran-lenty">
-      <video
-        key={cargo.id}
-        className="video-cikla"
-        autoPlay
-        muted
-        loop
-        playsInline
-        poster={cargo.image || DEFAULT_IMAGE}
-        src={cargo.video || DEFAULT_VIDEO}
-      />
+      <Model url={cargo.video} x={cargo.angles?.[0]??0} y={cargo.angles?.[1]??0}/>
+      <strong style={{position:'absolute',top:'15%',left:'10%',color:'white',zIndex:3}}>№ {cargo.id} · X {cargo.angles?.[0]}° · Y {cargo.angles?.[1]}°</strong>
       <div className="gradient-niz" />
       <Link to="/catalog" className="back-catalog">← К каталогу</Link>
       <div className="sloi-dannyh">

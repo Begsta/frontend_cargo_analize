@@ -12,7 +12,7 @@ const makeStore = () => configureStore({
   reducer: { cargo: cargoReducer },
 });
 const cargo: api.CargoFeedOut = {
-  cargo_id: 1, cargo_name: 'Панель', cargo_description: null,
+  angle_x: 0, angle_y: 0, description_en:'Example', cargo_id: 1, cargo_name: 'Панель', cargo_description: null,
   cargo_mass: 4, cargo_volume: 2, publication_status: 'published',
   image_url: 'image.jpg', video_url: 'video.mp4',
   image_public_url: 'http://localhost:9100/cargo-media/image.jpg',
@@ -39,7 +39,7 @@ describe('Redux грузов', () => {
     expect(s.getState().cargo.filters.appliedMass).toBe(0);
     s.dispatch(filterApplied());
     await s.dispatch(loadCargos());
-    expect(request).toHaveBeenCalledWith({ cargo_mass: 4 });
+    expect(request).toHaveBeenCalledWith({ cargo_mass: 4, limit: 11, offset: 0 });
     expect(s.getState().cargo.catalog[0].image)
       .toBe('/s3/cargo-media/image.jpg');
     expect(s.getState().cargo.requests).toEqual({});
@@ -105,7 +105,7 @@ describe('Redux грузов', () => {
     await s.dispatch(loadCargoDraft());
     expect(s.getState().cargo.draft).toBeNull();
     await s.dispatch(createCargoDraft({
-      cargo_name: 'Панель', image: {} as File, video: {} as File,
+      cargo_name: 'Панель', description_en: 'A concrete wall panel lifted by a yellow crane over the site.', image: {} as File, video: {} as File,
     }));
     expect(s.getState().cargo.draft?.id).toBe(1);
     await s.dispatch(publishCargo({ id: 1, body: {} }));
@@ -132,3 +132,4 @@ describe('Redux грузов', () => {
     expect(s.getState().cargo.feed?.id).toBe(1);
   });
 });
+
